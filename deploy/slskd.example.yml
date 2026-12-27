@@ -1,0 +1,13 @@
+# Copy to your slskd app directory as slskd.yml. Never commit the filled-in file.
+directories:
+  downloads: 'D:\Cadence'
+  incomplete: 'D:\Cadence\incomplete'
+web:
+  authentication:
+    username: 'slskd'
+    password: 'CHANGE_ME' # must match slskd.password in cadence.json
+soulseek:
+  username: 'YOUR_SOULSEEK_USERNAME'
+  password: 'YOUR_SOULSEEK_PASSWORD'
+search:
+  timeout: 6000

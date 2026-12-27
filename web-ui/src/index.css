@@ -1,0 +1,619 @@
+@import "tailwindcss";
+
+/* Dark mode follows the app's [data-theme] attribute (ThemeProvider sets it
+   explicitly), not the OS preference — required for MC2 components' dark: variants. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------ */
+/* Cadence Console — Apple design system (phase 1)                     */
+/* Spec: docs/APPLE_DESIGN_SPEC.md · references: docs/design-skills/   */
+/* Principles: Clarity · Deference · Depth · Consistency               */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-utility: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 400ms;
+}
+
+/* ---------------- dark (default) — Apple system palette ------------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.6);
+  --label-3: rgba(235, 235, 245, 0.3);
+  --separator: rgba(84, 84, 88, 0.6);
+
+  --bg-canvas: #1c1c1e;
+  --bg-surface: #2c2c2e;
+  --bg-elevated: #38383a;
+  --border: rgba(255, 255, 255, 0.1);
+  --fill: rgba(120, 120, 128, 0.28);
+  --fill-2: rgba(120, 120, 128, 0.22);
+  --fill-3: rgba(118, 118, 128, 0.16);
+  --surface-solid: #48484a;
+
+  --glass-bg: rgba(30, 30, 32, 0.6);
+  --glass-blur: blur(28px) saturate(180%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --shadow-0: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  --btn-bg: #48484a;
+  --btn-border: rgba(255, 255, 255, 0.1);
+
+  --sys-green: #30d158;
+  --sys-red: #ff453a;
+  --sys-orange: #ff9f0a;
+  --sys-teal: #40c8e0;
+  --sys-blue: #0a84ff;
+  --sys-indigo: #5e5ce6;
+  --sys-purple: #bf5af2;
+  --sys-pink: #f0618a;
+
+  --status-success: #30d158;
+  --status-danger: #ff453a;
+  --status-warn: #ff9f0a;
+
+  /* Accent presets (default: System Blue — phase 1) */
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-contrast: #ffffff;
+  --focus-ring: 0 0 0 3.5px color-mix(in srgb, var(--accent) 32%, transparent);
+
+  /* Legacy aliases kept so existing pages keep rendering */
+  --bg-base: var(--bg-canvas);
+  --text-primary: var(--label);
+  --text-muted: var(--label-2);
+}
+
+/* ---------------- light — Apple system palette --------------------- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.6);
+  --label-3: rgba(60, 60, 67, 0.3);
+  --separator: rgba(60, 60, 67, 0.29);
+
+  --bg-canvas: #f2f2f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --border: rgba(60, 60, 67, 0.16);
+  --fill: rgba(120, 120, 128, 0.16);
+  --fill-2: rgba(120, 120, 128, 0.12);
+  --fill-3: rgba(118, 118, 128, 0.08);
+  --surface-solid: #ffffff;
+
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-blur: blur(28px) saturate(180%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+
+  --shadow-0: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.16);
+
+  --btn-bg: #ffffff;
+  --btn-border: rgba(60, 60, 67, 0.18);
+
+  --sys-green: #34c759;
+  --sys-red: #ff3b30;
+  --sys-orange: #ff9500;
+  --sys-teal: #30b0c7;
+  --sys-blue: #007aff;
+  --sys-indigo: #5856d6;
+  --sys-purple: #af52de;
+  --sys-pink: #ff375f;
+
+  --status-success: #248a3d;
+  --status-danger: #d70015;
+  --status-warn: #c93400;
+
+  --accent-soft: rgba(0, 122, 255, 0.12);
+
+  --bg-base: var(--bg-canvas);
+}
+
+/* ---------------- accent presets ("our touch" phase 2) -------------- */
+[data-accent="system-blue"][data-theme="dark"] {
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+}
+[data-accent="system-blue"][data-theme="light"] {
+  --accent: #007aff;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+}
+[data-accent="obsidian-gold"] {
+  --accent: #9a7640;
+  --accent-soft: rgba(154, 118, 64, 0.16);
+}
+[data-accent="warm-brass"][data-theme="dark"] {
+  --accent: #d49b54;
+  --accent-soft: rgba(212, 155, 84, 0.16);
+}
+[data-accent="studio-slate"][data-theme="dark"] {
+  --accent: #7fa0bd;
+  --accent-soft: rgba(127, 160, 189, 0.16);
+}
+[data-accent="vinyl-ruby"][data-theme="dark"] {
+  --accent: #de1a35;
+  --accent-soft: rgba(222, 26, 53, 0.16);
+}
+[data-accent="evergreen"][data-theme="dark"] {
+  --accent: #48b868;
+  --accent-soft: rgba(72, 184, 104, 0.16);
+}
+[data-accent="obsidian-gold"][data-theme="light"] {
+  --accent: #1c1d22;
+  --accent-soft: rgba(28, 29, 34, 0.1);
+}
+[data-accent="warm-brass"][data-theme="light"] {
+  --accent: #a86e32;
+  --accent-soft: rgba(168, 110, 50, 0.12);
+}
+[data-accent="studio-slate"][data-theme="light"] {
+  --accent: #435d75;
+  --accent-soft: rgba(67, 93, 117, 0.12);
+}
+[data-accent="vinyl-ruby"][data-theme="light"] {
+  --accent: #ac0000;
+  --accent-soft: rgba(172, 0, 0, 0.1);
+}
+[data-accent="evergreen"][data-theme="light"] {
+  --accent: #135e28;
+  --accent-soft: rgba(19, 94, 40, 0.1);
+}
+
+/* ---------------- base ------------------------------------------------ */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Mobile browsers resize the viewport as toolbars show/hide; dvh keeps the
+   app shell exactly window-sized instead of clipping or leaving gaps. */
+@supports (height: 100dvh) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+  }
+}
+
+/* Slide-over navigation drawer (mobile). */
+.drawer-in {
+  animation: drawer-in 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-102%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Search field: the shell carries the focus halo; the bare input never
+   paints Chromium's default focus rectangle inside the pill. */
+.search-shell:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.search-shell input:focus,
+.search-shell input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--label);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.43;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.no-select,
+nav,
+button,
+h1,
+h2,
+h3,
+th {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* ---------------- type scale (macOS app styles) ----------------------- */
+.t-large-title {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0.012em;
+}
+.t-title1 {
+  font-size: 22px;
+  line-height: 27px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.t-title2 {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.t-title3 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.t-headline {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+}
+.t-body {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.t-callout {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+}
+.t-footnote {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+.t-caption {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+  letter-spacing: 0.006em;
+}
+
+/* ---------------- materials ------------------------------------------ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-2), var(--glass-specular);
+}
+
+.hairline {
+  border: 1px solid var(--border);
+}
+
+/* ---------------- controls ------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--label);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  box-shadow: var(--shadow-0);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-utility),
+    transform var(--dur-fast) var(--ease-utility),
+    opacity var(--dur-fast) var(--ease-utility);
+}
+.btn:hover {
+  filter: brightness(1.06);
+}
+.btn:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--label-2);
+  box-shadow: none;
+}
+.btn-ghost:hover {
+  background: var(--fill-2);
+  color: var(--label);
+}
+
+.btn-danger {
+  background: color-mix(in srgb, var(--sys-red) 14%, transparent);
+  border-color: color-mix(in srgb, var(--sys-red) 28%, transparent);
+  color: color-mix(in srgb, var(--sys-red) 88%, var(--label));
+  box-shadow: none;
+}
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--sys-red) 22%, transparent);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--fill-2);
+  color: var(--label-2);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Segmented control (macOS) */
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--fill-2);
+}
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--label-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-utility),
+    color var(--dur-fast) var(--ease-utility);
+}
+.seg-btn:hover {
+  color: var(--label);
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface-solid);
+  color: var(--label);
+  box-shadow: var(--shadow-0);
+}
+
+/* Focus ring (HIG): halo, never outline-none without replacement */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Search capsule: kill inner input ring; highlight outer edge with user accent */
+.search-capsule {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--label) 11%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--label) 9%, transparent);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.search-capsule input:focus,
+.search-capsule input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.search-capsule:focus-within,
+.search-capsule[data-searching="true"] {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2.5px color-mix(in srgb, var(--accent) 26%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--label) 9%, transparent);
+}
+
+/* ---------------- motion --------------------------------------------- */
+.skeleton {
+  display: inline-block;
+  border-radius: 6px;
+  background: var(--fill-2);
+  animation: cadence-skeleton 1.5s var(--ease-utility) infinite;
+}
+@keyframes cadence-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes cadence-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes cadence-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes cadence-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.anim-pop {
+  animation: cadence-pop-in var(--dur-fast) var(--ease-apple);
+}
+.anim-toast {
+  animation: cadence-toast-in var(--dur-base) var(--ease-apple);
+}
+.anim-fade {
+  animation: cadence-fade-in var(--dur-base) var(--ease-utility);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------- scrollbars (macOS overlay style) --------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--label) 24%, transparent) transparent;
+}
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--label) 22%, transparent);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--label) 36%, transparent);
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* shadcn token bridge — MC2 UI components use shadcn color utilities  */
+/* (bg-card, text-muted-foreground, border-border, bg-primary…). This  */
+/* maps them onto the Cadence Apple tokens above so every adopted      */
+/* component inherits the active theme + accent preset automatically.  */
+/* ------------------------------------------------------------------ */
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--label);
+  --color-card: var(--bg-surface);
+  --color-card-foreground: var(--label);
+  --color-popover: var(--bg-elevated);
+  --color-popover-foreground: var(--label);
+  --color-muted: var(--fill-2);
+  --color-muted-foreground: var(--label-2);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-contrast);
+  --color-secondary: var(--fill);
+  --color-secondary-foreground: var(--label);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--label);
+  --color-destructive: var(--status-danger);
+  --color-destructive-foreground: #ffffff;
+  --color-ring: var(--accent);
+  --color-sidebar: var(--bg-surface);
+  --color-sidebar-foreground: var(--label);
+  --color-sidebar-primary: var(--accent);
+  --color-sidebar-primary-foreground: var(--accent-contrast);
+  --color-sidebar-accent: var(--accent-soft);
+  --color-sidebar-accent-foreground: var(--label);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--accent);
+}
+
+/* Raw shadcn-style variable aliases — many MC2 components reference these
+   directly in inline styles / SVG (var(--card), var(--chart-2), …). The
+   indirection through --label/--bg-surface etc. keeps them theme-aware. */
+:root {
+  --background: var(--bg-canvas);
+  --foreground: var(--label);
+  --card: var(--bg-surface);
+  --card-foreground: var(--label);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--label);
+  --muted: var(--fill-2);
+  --muted-foreground: var(--label-2);
+  --accent: var(--accent-soft);
+  --accent-foreground: var(--label);
+  --secondary: var(--fill);
+  --secondary-foreground: var(--label);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --destructive: var(--status-danger);
+  --chart-1: var(--accent);
+  --chart-2: var(--sys-teal);
+  --chart-3: var(--sys-purple);
+  --chart-4: var(--sys-green);
+  --chart-5: var(--sys-orange);
+}

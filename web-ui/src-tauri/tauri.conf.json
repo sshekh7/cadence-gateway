@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Cadence",
+  "version": "0.1.0",
+  "identifier": "app.cadence.console",
+  "build": {
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../../cadence_gateway/web/static",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Cadence Console",
+        "width": 1240,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "externalBin": ["binaries/cadence-gateway"],
+    "category": "Music",
+    "shortDescription": "Cadence Desktop Console",
+    "longDescription": "Native desktop console for the Cadence music gateway: taste control, history, pairing, storage, and migration tooling.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}

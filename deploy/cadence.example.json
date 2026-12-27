@@ -1,0 +1,23 @@
+{
+  "listenHost": "0.0.0.0",
+  "listenPort": 4533,
+  "navidromeUrl": "http://127.0.0.1:4534",
+  "cacheMaxGb": 25.0,
+  "primaryTiers": ["jiosaavn_320k", "ytdlp_m4a"],
+  "libraryMode": "navidrome",
+  "navidrome": {
+    "autoStart": true,
+    "exePath": "C:\\path\\to\\navidrome\\navidrome.exe",
+    "configPath": "C:\\path\\to\\navidrome\\navidrome.toml"
+  },
+  "slskd": {
+    "enabled": true,
+    "autoStart": false,
+    "url": "http://127.0.0.1:5030",
+    "username": "slskd",
+    "password": "CHANGE_ME",
+    "exePath": "C:\\path\\to\\slskd\\slskd.exe",
+    "downloadsDir": "D:\\Cadence",
+    "libraryDir": "D:\\Cadence\\Library"
+  }
+}

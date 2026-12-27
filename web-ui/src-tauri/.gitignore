@@ -1,0 +1,6 @@
+target/
+gen/schemas/
+
+# Built sidecars (see binaries/README.md)
+binaries/*
+!binaries/README.md

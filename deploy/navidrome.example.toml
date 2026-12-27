@@ -1,0 +1,13 @@
+# Navidrome runs behind the gateway, so it only needs to listen on loopback.
+MusicFolder = "D:\\Cadence\\Library"
+DataFolder = "C:\\path\\to\\navidrome\\data"
+Address = "127.0.0.1"
+Port = 4534
+LogLevel = "info"
+ScanSchedule = "@every 1m"
+SessionTimeout = "24h"
+CoverArtPriority = "embedded, cover.*, folder.*, front.*, *.jpg, *.png"
+CoverJpegQuality = 90
+EnableTranscodingConfig = true
+TranscodingCacheSize = "200MB"
+AutoImportPlaylists = true

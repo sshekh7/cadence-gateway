@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for the Cadence Console main window (tray + gateway sidecar).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "shell:allow-spawn",
+      "allow": [{ "name": "binaries/cadence-gateway", "sidecar": true }]
+    },
+    "shell:allow-kill"
+  ]
+}
