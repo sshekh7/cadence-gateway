@@ -27,6 +27,7 @@ from cadence_gateway.soulseek import (
     SlskdProcessManager,
 )
 from cadence_gateway.library import LibraryScanner, LibraryStore, SecretBox
+from cadence_gateway.plugins import fire_runtime_plugins, load_plugins, plugin_names
 from cadence_gateway.soulseek.manual_queue import ManualDownloadQueue
 from cadence_gateway.store.clients import ClientRegistry
 from cadence_gateway.store.metadata import AcquisitionQueueStore, MetadataStore
@@ -230,6 +231,11 @@ def create_app(
         app.state.runtime = runtime
         manual_queue.start()
 
+        try:
+            fire_runtime_plugins(app, runtime)
+        except Exception as exc:
+            logger.warning("Plugin runtime wiring failed: %s", exc)
+
         if config.navidrome.auto_start:
             try:
                 await navidrome_manager.start_process()
@@ -318,6 +324,11 @@ def create_app(
         lifespan=lifespan,
     )
 
+    try:
+        load_plugins(app, paths, config)
+    except Exception as exc:
+        logger.warning("Plugin discovery pass failed: %s", exc)
+
     @app.get("/health")
     async def health() -> dict:
         rt: GatewayRuntime = app.state.runtime
@@ -331,6 +342,7 @@ def create_app(
             "slskdEnabled": rt.config.slskd.enabled,
             "metadata": rt.metadata.stats(),
             "bonjour": rt.bonjour.status(),
+            "plugins": plugin_names(app),
         }
 
     @app.get("/api/cadence/status")

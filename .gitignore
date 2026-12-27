@@ -6,6 +6,7 @@ __pycache__/
 *$py.class
 *.egg-info/
 .pytest_cache/
+pytest-of-Test/
 .ruff_cache/
 .mypy_cache/
 dist/
