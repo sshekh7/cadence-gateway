@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import logging
 import re
 from pathlib import Path
 
 import httpx
 from fastapi import Response
+from PIL import Image
 
 from cadence_gateway.catalog.providers import CatalogProviders
 from cadence_gateway.store.atomic import atomic_write_bytes
@@ -35,6 +37,28 @@ def _sniff_image_mime(data: bytes, content_type_hint: str | None = None) -> str:
     if content_type_hint and content_type_hint.startswith("image/"):
         return content_type_hint.split(";", 1)[0].strip()
     return "image/jpeg"
+
+
+def fit_cover(data: bytes, size: int | None) -> bytes:
+    """Shrink a cover to at most `size` pixels a side. Returns it unchanged if it already fits."""
+    if not size or size <= 0:
+        return data
+    target = max(32, min(size, 2048))
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            if max(image.size) <= target:
+                return data
+            image.draft("RGB", (target, target))  # Lets JPEGs decode at a fraction of full size.
+            image.thumbnail((target, target), Image.Resampling.LANCZOS, reducing_gap=2.0)
+            out = io.BytesIO()
+            if image.mode in ("RGBA", "LA") or "transparency" in image.info:
+                image.convert("RGBA").save(out, format="PNG", optimize=True)
+            else:
+                image.convert("RGB").save(out, format="JPEG", quality=86, optimize=True, progressive=True)
+            return out.getvalue()
+    except Exception as exc:
+        logger.debug("Cover could not be resized: %s", exc)
+        return data
 
 
 class ArtworkProxy:
@@ -64,6 +88,31 @@ class ArtworkProxy:
     def _cache_path(self, cache_key: str) -> Path:
         safe = _SAFE_KEY_RE.sub("_", cache_key)
         return self.image_cache_dir / f"{safe}.img"
+
+    def _read_cached(self, path: Path, size: int | None) -> bytes | None:
+        try:
+            data = path.read_bytes()
+        except OSError:
+            return None
+        if not data:
+            return None
+        # Older versions stored full-size covers under every size.
+        fitted = fit_cover(data, size)
+        if fitted is not data:
+            self._write(path, fitted)
+        return fitted
+
+    def _store_resized(self, original: bytes, path: Path, size: int) -> bytes:
+        data = fit_cover(original, size)
+        self._write(path, data)
+        return data
+
+    def _write(self, path: Path, data: bytes) -> None:
+        try:
+            self.image_cache_dir.mkdir(parents=True, exist_ok=True)
+            atomic_write_bytes(path, data)
+        except OSError as exc:
+            logger.debug("Cover could not be stored at %s: %s", path, exc)
 
     async def resolve_cover_url(self, cover_id: str) -> str | None:
         """Resolve coverArt ID or entity ID to a remote image URL."""
@@ -131,7 +180,7 @@ class ArtworkProxy:
         return None
 
     async def get_cover_bytes(self, cover_id: str, *, size: int | None = None) -> tuple[bytes, str] | None:
-        """Fetch cover image bytes from disk cache or upstream URL, scaling iTunes size if asked."""
+        """Fetch cover image bytes from disk cache or upstream URL, no bigger than `size` if given."""
         # Check built-in YouTube logo cache first for yt_logo IDs
         if cover_id == "ext_cov_yt_logo":
             logo_file = self.image_cache_dir / "youtube_logo.jpg"
@@ -141,8 +190,7 @@ class ArtworkProxy:
 
         cache_key = f"{cover_id}_{size}" if size else cover_id
         cached_path = self._cache_path(cache_key)
-        if cached_path.is_file() and cached_path.stat().st_size > 0:
-            data = await asyncio.to_thread(cached_path.read_bytes)
+        if (data := await asyncio.to_thread(self._read_cached, cached_path, size)) is not None:
             return data, _sniff_image_mime(data)
 
         url = await self.resolve_cover_url(cover_id)
@@ -152,11 +200,17 @@ class ArtworkProxy:
         if size and size > 0 and "mzstatic.com" in url:
             capped = min(max(size, 64), 1400)
             url = _SIZE_ITUNES_RE.sub(f"{capped}x{capped}bb.jpg", url)
+        elif size and size > 0:
+            # One download serves every size.
+            original = await self.get_cover_bytes(cover_id)
+            if original is None:
+                return None
+            data = await asyncio.to_thread(self._store_resized, original[0], cached_path, size)
+            return data, _sniff_image_mime(data)
 
         lock = self._lock_for(cache_key)
         async with lock:
-            if cached_path.is_file() and cached_path.stat().st_size > 0:
-                data = await asyncio.to_thread(cached_path.read_bytes)
+            if (data := await asyncio.to_thread(self._read_cached, cached_path, size)) is not None:
                 return data, _sniff_image_mime(data)
 
             try:

@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 from cadence_gateway import APP_TYPE, OPENSUBSONIC_VERSION, __version__
 from cadence_gateway.catalog import CatalogService, PlaylistImporter
+from cadence_gateway.compression import TextCompression
 from cadence_gateway.config import GatewayConfig, RuntimePaths, load_config
 from cadence_gateway.discovery.bonjour import BonjourAdvertiser
 from cadence_gateway.precache import PrecacheScheduler
@@ -444,6 +445,8 @@ def create_app(
                 )
 
         return await call_next(request)
+
+    app.add_middleware(TextCompression)
 
     # Mount dedicated routers BEFORE the catch-all Navidrome passthrough router.
     app.include_router(build_web_router())

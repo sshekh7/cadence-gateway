@@ -27,6 +27,7 @@ from cadence_gateway.catalog.blending import (
     score_local_track,
     upgrade_itunes_artwork,
 )
+from cadence_gateway.catalog.artwork import _sniff_image_mime, fit_cover
 from cadence_gateway.catalog.providers import extract_youtube_video_id
 from cadence_gateway.library import subsonic_queries as lq
 from cadence_gateway import navidrome_local as nlocal
@@ -1556,9 +1557,10 @@ def build_catalog_router() -> APIRouter:
                             art_mime = "image/png" if sidecar.suffix.lower() == ".png" else "image/jpeg"
                             break
             if art_bytes:
+                fitted = await asyncio.to_thread(fit_cover, art_bytes, size)
                 return Response(
-                    content=art_bytes,
-                    media_type=art_mime or "image/jpeg",
+                    content=fitted,
+                    media_type=(art_mime or "image/jpeg") if fitted is art_bytes else _sniff_image_mime(fitted),
                     headers={"Cache-Control": "public, max-age=604800"},
                 )
 

@@ -13,6 +13,7 @@ from fastapi import Request, Response
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
+from cadence_gateway.streaming.flac_labels import HeaderRelabeler, starts_flac
 from cadence_gateway.subsonic.responses import subsonic_response
 
 logger = logging.getLogger(__name__)
@@ -185,8 +186,15 @@ class NavidromeProxy:
                 media_type=upstream_res.headers.get("content-type"),
             )
 
+        body_stream = upstream_res.aiter_raw()
+        if starts_flac(
+            request.url.path, upstream_res.status_code, ctype, upstream_res.headers.get("content-range") or ""
+        ):
+            header = HeaderRelabeler(request.headers.get("user-agent") or "")
+            body_stream = (header.feed(chunk) async for chunk in upstream_res.aiter_raw())
+
         return StreamingResponse(
-            upstream_res.aiter_raw(),
+            body_stream,
             status_code=upstream_res.status_code,
             headers=resp_headers,
             media_type=upstream_res.headers.get("content-type"),

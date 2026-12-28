@@ -80,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         host=args.host or config.listen_host,
         port=port,
         log_level="info",
+        # Apps pause between requests. Reopening a connection costs a round trip each time.
+        timeout_keep_alive=75,
     )
     return 0
 
