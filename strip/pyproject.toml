@@ -1,0 +1,35 @@
+[project]
+name = "cadence-strip"
+version = "2.0.0"
+description = "Cadence Gateway power strip: Apple Music, Deezer, YouTube Music and more, as one Cadence Server plugin."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115.0",
+    "httpx>=0.28.0",
+    "pycryptodome>=3.20.0",  # JioSaavn's media links are DES-encrypted.
+    "uvicorn[standard]>=0.31.0",
+    "yt-dlp[default]>=2026.12.12",  # YouTube audio. Keep it current: YouTube changes often.
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "respx>=0.22.0",
+]
+
+[project.scripts]
+cadence-strip = "cadence_strip.__main__:main"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cadence_strip"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
